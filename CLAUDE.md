@@ -1,0 +1,33 @@
+# Tic Tac Toe (A1)
+Android app for course 681180. The spec is SPEC.md: read it before you write code.
+The full assignment brief is docs/a1-brief.md. If you and the brief disagree, the brief wins.
+
+## Stack
+Kotlin 2.x, Jetpack Compose, Material 3. One module: app.
+Versions only in gradle/libs.versions.toml.
+
+## Commands
+./gradlew assembleDebug
+./gradlew test
+
+## Never
+- XML layouts, Fragments, AppCompat
+- Material 2 components
+- hard-coded versions, or user-visible strings outside res/values/strings.xml
+- anything not in SPEC.md: libraries, permissions, extra screens, features
+- commit or push without being asked
+
+## Kotlin rules
+- No `!!`. Handle the null or change the type.
+- Models are data classes; states are sealed.
+- Errors are values or specific exceptions, never swallowed.
+- No GlobalScope, runBlocking or raw threads.
+- Game logic is plain Kotlin with no Android imports, so it can be unit tested.
+
+## Done means
+- it builds and you ran it
+- tests pass
+- you listed every file you changed and why, and flagged anything not in SPEC.md
+
+## When unsure
+Ask. Do not guess.
