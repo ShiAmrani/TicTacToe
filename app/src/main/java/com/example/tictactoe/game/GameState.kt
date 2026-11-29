@@ -26,9 +26,17 @@ data class GameState(
             return if (xCount == oCount) Player.X else Player.O
         }
 
-    /** Playing, Won or Draw. Win and draw detection come in the next step. */
+    /** Playing, Won or Draw. */
     val result: GameResult
-        get() = GameResult.Playing
+        get() {
+            for (line in WIN_LINES) {
+                val first = board[line[0]]
+                if (first != null && board[line[1]] == first && board[line[2]] == first) {
+                    return GameResult.Won(first)
+                }
+            }
+            return if (board.all { it != null }) GameResult.Draw else GameResult.Playing
+        }
 
     /**
      * Returns the game after the current player plays [index].
@@ -43,5 +51,14 @@ data class GameState(
     }
 
     /** A new, empty game. X moves first. */
-    fun reset(): GameState = TODO()
+    fun reset(): GameState = GameState()
+
+    private companion object {
+        /** The 8 ways to win: 3 rows, 3 columns, 2 diagonals. */
+        val WIN_LINES = listOf(
+            listOf(0, 1, 2), listOf(3, 4, 5), listOf(6, 7, 8), // rows
+            listOf(0, 3, 6), listOf(1, 4, 7), listOf(2, 5, 8), // columns
+            listOf(0, 4, 8), listOf(2, 4, 6),                  // diagonals
+        )
+    }
 }
