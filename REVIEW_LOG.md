@@ -25,3 +25,10 @@ Why wrong:  The crash came later, as an IndexOutOfBoundsException inside result,
 Found by:   Code review of main before the UI starts, question "what can a caller pass to the constructor?", then the new test board_mustHaveNineCells.
 Fix:        init { require(board.size == 9) } in GameState, so a wrong board fails at once with a clear message.
 Rule:       A model checks its own invariants in init with require, and a test covers each check.
+
+## 3 · Template example tests left in the project
+Generated:  The project from the Android Studio template kept ExampleUnitTest (checks that 2 + 2 is 4) and ExampleInstrumentedTest (checks the package name), next to our real tests.
+Why wrong:  They test nothing in our app, yet they count in "tests pass" and make the test report look bigger than it is. A reviewer sees them as a sign that nobody went over the generated files.
+Found by:   Code review of main, going over the file list (git ls-tree) file by file.
+Fix:        Deleted both files. The real tests are in GameStateTest.
+Rule:       Delete template leftovers (example tests, sample code) once the real code exists; every file in the repo must be one we can explain.
