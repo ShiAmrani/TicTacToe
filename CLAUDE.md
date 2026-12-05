@@ -26,6 +26,7 @@ Versions only in gradle/libs.versions.toml.
 
 ## Rules from REVIEW_LOG
 - Tests cover the edge cases of every rule: the last possible move and input outside the allowed range. (log 1)
+- A model checks its own invariants in init with require, and a test covers each check. (log 2)
 
 ## Done means
 - it builds and you ran it
