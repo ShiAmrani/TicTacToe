@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +18,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.tictactoe.R
+import com.example.tictactoe.game.GameResult
 import com.example.tictactoe.game.Player
 
 // A fake board for now, so we can see the grid. The next commits connect it to GameState.
@@ -26,6 +28,9 @@ private val sampleBoard: List<Player?> = listOf(
     null, null, null,
 )
 
+// A fake result for now, to see the result line and the button. Replaced in the next commit.
+private val sampleResult: GameResult = GameResult.Won(Player.X)
+
 // The whole game screen: whose turn it is, and the board under it.
 @Composable
 fun GameScreen(modifier: Modifier = Modifier) {
@@ -34,18 +39,33 @@ fun GameScreen(modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
     ) {
-        StatusText(currentPlayer = Player.O)
+        StatusText(currentPlayer = Player.O, result = sampleResult)
         Board(board = sampleBoard)
+        // The button only appears when the game is over.
+        if (sampleResult != GameResult.Playing) {
+            PlayAgainButton(onClick = {})
+        }
     }
 }
 
-// The line at the top, for example "Turn: X".
+// The line at the top: whose turn it is, or the result when the game is over.
 @Composable
-fun StatusText(currentPlayer: Player) {
-    Text(
-        text = stringResource(R.string.turn, currentPlayer.name),
-        style = MaterialTheme.typography.headlineMedium,
-    )
+fun StatusText(currentPlayer: Player, result: GameResult) {
+    // when has no else: GameResult is sealed, so the compiler checks we covered all 3 cases.
+    val text = when (result) {
+        GameResult.Playing -> stringResource(R.string.turn, currentPlayer.name)
+        is GameResult.Won -> stringResource(R.string.wins, result.winner.name)
+        GameResult.Draw -> stringResource(R.string.draw)
+    }
+    Text(text = text, style = MaterialTheme.typography.headlineMedium)
+}
+
+// "Play again" button. onClick is passed in, so the screen decides what it does.
+@Composable
+fun PlayAgainButton(onClick: () -> Unit) {
+    Button(onClick = onClick) {
+        Text(text = stringResource(R.string.play_again))
+    }
 }
 
 // The 3x3 grid. Cell number = row * 3 + column, the same order as GameState.board.
