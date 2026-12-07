@@ -1,5 +1,6 @@
 package com.example.tictactoe.ui
 
+import android.content.res.Configuration
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,11 +23,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.tictactoe.R
 import com.example.tictactoe.game.GameResult
 import com.example.tictactoe.game.GameState
 import com.example.tictactoe.game.Player
+import com.example.tictactoe.ui.theme.TicTacToeTheme
 
 // The whole game screen: whose turn it is, the board, and Play again at the end.
 @Composable
@@ -114,4 +118,51 @@ fun Cell(mark: Player?, row: Int, column: Int, onClick: () -> Unit) {
             style = MaterialTheme.typography.displayMedium,
         )
     }
+}
+
+// ---------- Previews (only for Android Studio, not part of the running app) ----------
+
+// Draws a game without any state, so a preview can show a fixed board.
+@Composable
+private fun PreviewGame(game: GameState) {
+    // Surface paints the theme background, so dark mode looks dark in the preview.
+    Surface {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+        ) {
+            StatusText(currentPlayer = game.currentPlayer, result = game.result)
+            Board(board = game.board, onCellClick = {})
+            if (game.result != GameResult.Playing) {
+                PlayAgainButton(onClick = {})
+            }
+        }
+    }
+}
+
+// A finished game for the previews: X wins the top row.
+private val finishedGame = textToGame("XXXOO----")
+
+@Preview(name = "Empty, light")
+@Composable
+private fun EmptyLightPreview() {
+    TicTacToeTheme(darkTheme = false) { PreviewGame(GameState()) }
+}
+
+@Preview(name = "Empty, dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun EmptyDarkPreview() {
+    TicTacToeTheme(darkTheme = true) { PreviewGame(GameState()) }
+}
+
+@Preview(name = "Finished, light")
+@Composable
+private fun FinishedLightPreview() {
+    TicTacToeTheme(darkTheme = false) { PreviewGame(finishedGame) }
+}
+
+@Preview(name = "Finished, dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun FinishedDarkPreview() {
+    TicTacToeTheme(darkTheme = true) { PreviewGame(finishedGame) }
 }
