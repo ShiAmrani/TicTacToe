@@ -14,7 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,9 +30,10 @@ import com.example.tictactoe.game.Player
 // The whole game screen: whose turn it is, the board, and Play again at the end.
 @Composable
 fun GameScreen(modifier: Modifier = Modifier) {
-    // The game lives here. When it changes, Compose redraws the screen.
-    // Note: plain remember is lost on rotation. A later commit fixes that.
-    var game by remember { mutableStateOf(GameState()) }
+    // The board is saved as text ("X-O--X---"). rememberSaveable keeps a String
+    // across rotation, so the game survives. Turn and result come from the board.
+    var boardText by rememberSaveable { mutableStateOf(boardToText(GameState())) }
+    val game = textToGame(boardText)
 
     Column(
         modifier = modifier.fillMaxSize(),
@@ -41,10 +42,10 @@ fun GameScreen(modifier: Modifier = Modifier) {
     ) {
         StatusText(currentPlayer = game.currentPlayer, result = game.result)
         // The UI does not check rules. play() ignores a taken cell or a finished game.
-        Board(board = game.board, onCellClick = { index -> game = game.play(index) })
+        Board(board = game.board, onCellClick = { index -> boardText = boardToText(game.play(index)) })
         // The button only appears when the game is over.
         if (game.result != GameResult.Playing) {
-            PlayAgainButton(onClick = { game = game.reset() })
+            PlayAgainButton(onClick = { boardText = boardToText(game.reset()) })
         }
     }
 }
