@@ -1,6 +1,7 @@
 package com.example.tictactoe.ui
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +12,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -19,31 +24,27 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.tictactoe.R
 import com.example.tictactoe.game.GameResult
+import com.example.tictactoe.game.GameState
 import com.example.tictactoe.game.Player
 
-// A fake board for now, so we can see the grid. The next commits connect it to GameState.
-private val sampleBoard: List<Player?> = listOf(
-    Player.X, null, Player.O,
-    null, Player.X, null,
-    null, null, null,
-)
-
-// A fake result for now, to see the result line and the button. Replaced in the next commit.
-private val sampleResult: GameResult = GameResult.Won(Player.X)
-
-// The whole game screen: whose turn it is, and the board under it.
+// The whole game screen: whose turn it is, the board, and Play again at the end.
 @Composable
 fun GameScreen(modifier: Modifier = Modifier) {
+    // The game lives here. When it changes, Compose redraws the screen.
+    // Note: plain remember is lost on rotation. A later commit fixes that.
+    var game by remember { mutableStateOf(GameState()) }
+
     Column(
         modifier = modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
     ) {
-        StatusText(currentPlayer = Player.O, result = sampleResult)
-        Board(board = sampleBoard)
+        StatusText(currentPlayer = game.currentPlayer, result = game.result)
+        // The UI does not check rules. play() ignores a taken cell or a finished game.
+        Board(board = game.board, onCellClick = { index -> game = game.play(index) })
         // The button only appears when the game is over.
-        if (sampleResult != GameResult.Playing) {
-            PlayAgainButton(onClick = {})
+        if (game.result != GameResult.Playing) {
+            PlayAgainButton(onClick = { game = game.reset() })
         }
     }
 }
@@ -70,21 +71,27 @@ fun PlayAgainButton(onClick: () -> Unit) {
 
 // The 3x3 grid. Cell number = row * 3 + column, the same order as GameState.board.
 @Composable
-fun Board(board: List<Player?>) {
+fun Board(board: List<Player?>, onCellClick: (Int) -> Unit) {
     Column {
         for (row in 0 until 3) {
             Row {
                 for (column in 0 until 3) {
-                    Cell(mark = board[row * 3 + column], row = row, column = column)
+                    val index = row * 3 + column
+                    Cell(
+                        mark = board[index],
+                        row = row,
+                        column = column,
+                        onClick = { onCellClick(index) },
+                    )
                 }
             }
         }
     }
 }
 
-// One square of the board. Shows X, O or nothing.
+// One square of the board. Shows X, O or nothing. Tapping it calls onClick.
 @Composable
-fun Cell(mark: Player?, row: Int, column: Int) {
+fun Cell(mark: Player?, row: Int, column: Int, onClick: () -> Unit) {
     // What a screen reader says, for example "Row 1, column 2, empty".
     val description = stringResource(
         R.string.cell_description,
@@ -97,6 +104,7 @@ fun Cell(mark: Player?, row: Int, column: Int) {
             .size(96.dp)
             // Border color comes from the theme, so it works in light and dark mode.
             .border(1.dp, MaterialTheme.colorScheme.outline)
+            .clickable(onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
