@@ -15,6 +15,7 @@ Versions only in gradle/libs.versions.toml.
 - Material 2 components
 - hard-coded versions, or user-visible strings outside res/values/strings.xml
 - anything not in SPEC.md: libraries, permissions, extra screens, features
+- new languages or resource folders that SPEC.md does not list
 - commit or push without being asked
 
 ## Kotlin rules
