@@ -18,6 +18,12 @@ sealed interface GameResult {
 data class GameState(
     val board: List<Player?> = List(9) { null },
 ) {
+    // A board with the wrong size is a bug in the caller, so fail here with a clear message
+    // instead of crashing later inside result.
+    init {
+        require(board.size == 9) { "Board must have 9 cells, had ${board.size}" }
+    }
+
     /** Whose turn it is: X when both players have the same number of marks. */
     val currentPlayer: Player
         get() {

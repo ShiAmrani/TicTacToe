@@ -2,6 +2,8 @@ package com.example.tictactoe.game
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GameStateTest {
@@ -61,6 +63,28 @@ class GameStateTest {
         // X O O
         // O X X
         assertEquals(GameResult.Draw, playAll(0, 1, 2, 4, 3, 5, 7, 6, 8).result)
+    }
+
+    @Test
+    fun winOnTheLastMove_isAWin_notADraw() {
+        // X O X
+        // X O O
+        // X X O   <- X's 9th mark (cell 6) fills the board and wins the left column.
+        val game = playAll(0, 1, 2, 4, 3, 5, 7, 8, 6)
+        assertTrue(game.board.all { it != null })
+        assertEquals(GameResult.Won(Player.X), game.result)
+    }
+
+    @Test
+    fun play_outsideTheBoard_throws() {
+        assertThrows(IllegalArgumentException::class.java) { GameState().play(-1) }
+        assertThrows(IllegalArgumentException::class.java) { GameState().play(9) }
+    }
+
+    @Test
+    fun board_mustHaveNineCells() {
+        assertThrows(IllegalArgumentException::class.java) { GameState(List(8) { null }) }
+        assertThrows(IllegalArgumentException::class.java) { GameState(List(10) { null }) }
     }
 
     @Test
