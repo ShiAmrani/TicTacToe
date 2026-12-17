@@ -4,6 +4,8 @@ Course 681180, assignment A1. Pair: Eliran & Shira.
 Two players play Tic Tac Toe on one Android phone. Spec: [SPEC.md](SPEC.md).
 
 ## Build and run
+You need Android Studio with the Android 37 SDK, and JDK 17 or newer for the command line
+(it comes with Android Studio). The app runs on Android 7.0 (API 24) and newer.
 ```
 ./gradlew assembleDebug   # build the app
 ./gradlew test            # unit tests (game logic, board save/restore)

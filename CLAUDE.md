@@ -34,9 +34,9 @@ Versions only in gradle/libs.versions.toml.
 - Game logic is plain Kotlin with no Android imports, so it can be unit tested.
 
 ## Rules from REVIEW_LOG
-- Tests cover the edge cases of every rule: the last possible move and input outside the allowed range. (log 1)
-- A model checks its own invariants in init with require, and a test covers each check. (log 2)
-- Delete template leftovers (example tests, sample code) once the real code exists; every file in the repo must be one we can explain. (log 3)
+- Tests cover the edge cases of every rule: the last possible move and input outside the allowed range. (log 4)
+- A model checks its own invariants in init with require, and a test covers each check. (log 5)
+- Delete template leftovers (example tests, sample code) once the real code exists; every file in the repo must be one we can explain. (log 6)
 
 ## Done means
 - it builds and you ran it
