@@ -4,12 +4,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -47,7 +47,8 @@ fun GameScreen(modifier: Modifier = Modifier) {
     GameContent(
         game = game,
         // The UI does not check rules. play() ignores a taken cell or a finished game.
-        onCellClick = { index -> boardText = boardToText(game.play(index)) },
+        // Reads boardText again, not game: after two very fast taps, game can be one move old.
+        onCellClick = { index -> boardText = boardToText(textToGame(boardText).play(index)) },
         onPlayAgain = { boardText = boardToText(game.reset()) },
         modifier = modifier,
     )
@@ -62,21 +63,48 @@ fun GameContent(
     onPlayAgain: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            // Scrolls only when the screen is too short (landscape, big font),
-            // so the Play again button is never cut off.
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
-    ) {
-        StatusText(currentPlayer = game.currentPlayer, result = game.result)
-        Board(board = game.board, onCellClick = onCellClick)
-        // The button only appears when the game is over.
-        if (game.result != GameResult.Playing) {
-            PlayAgainButton(onClick = onPlayAgain)
+    // BoxWithConstraints tells us how much space there is (maxWidth, maxHeight).
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        if (maxWidth > maxHeight * 1.5f) {
+            // A phone in landscape is too short to put everything in one column, so the
+            // status goes next to the board. Both stay visible without scrolling.
+            Row(
+                modifier = Modifier.fillMaxSize().padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(24.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Board(board = game.board, onCellClick = onCellClick)
+                // weight(1f) takes the width that is left, so the board does not move
+                // when the text changes or the button appears.
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(24.dp),
+                ) {
+                    StatusText(currentPlayer = game.currentPlayer, result = game.result)
+                    if (game.result != GameResult.Playing) {
+                        PlayAgainButton(onClick = onPlayAgain)
+                    }
+                }
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    // Scrolls only when the screen is too short (big font, split screen),
+                    // so the Play again button is never cut off.
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
+            ) {
+                StatusText(currentPlayer = game.currentPlayer, result = game.result)
+                Board(board = game.board, onCellClick = onCellClick)
+                // The button only appears when the game is over.
+                if (game.result != GameResult.Playing) {
+                    PlayAgainButton(onClick = onPlayAgain)
+                }
+            }
         }
     }
 }
@@ -104,12 +132,11 @@ fun PlayAgainButton(onClick: () -> Unit) {
 // The 3x3 grid. Cell number = row * 3 + column, the same order as GameState.board.
 @Composable
 fun Board(board: List<Player?>, onCellClick: (Int) -> Unit) {
-    // No fixed cell size: the board takes the screen width, at most 360dp,
-    // and stays square. Each row and cell gets an equal share (weight 1).
+    // No fixed cell size: aspectRatio makes the biggest square that fits the width and
+    // the height, at most 360dp. Each row and cell gets an equal share (weight 1).
     Column(
         modifier = Modifier
             .widthIn(max = 360.dp)
-            .fillMaxWidth()
             .aspectRatio(1f),
     ) {
         for (row in 0 until 3) {
@@ -156,7 +183,7 @@ fun Cell(mark: Player?, row: Int, column: Int, onClick: () -> Unit, modifier: Mo
 }
 
 // ---------- Previews (only for Android Studio, not part of the running app) ----------
-// Each @ThemePreviews shows light, dark, Hebrew RTL, font 200%, small phone and tablet.
+// Each @ThemePreviews shows light, dark, Hebrew RTL, font 200%, small phone, landscape and tablet.
 
 // Surface paints the theme background, so dark mode looks dark in the preview.
 @Composable
