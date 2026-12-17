@@ -13,6 +13,13 @@ Users: two players sharing one phone.
 7. Play again clears the board and X moves first.
 8. Rotating the phone mid-game keeps the board, the turn and the result.
 
+## Look and feel
+- Material 3 theme, light and dark mode.
+- English and Hebrew (`values-iw`), with right-to-left layout in Hebrew.
+- The board and Play again button stay fully visible on small phones (320dp),
+  tablets, in landscape and with font size 200% (the screen scrolls if needed).
+- Every cell has a screen-reader description, for example "Row 1, column 2, empty".
+
 ## Out of scope
 Playing against the computer, score across games, online play, sound, settings.
 

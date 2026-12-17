@@ -9,13 +9,21 @@ Versions only in gradle/libs.versions.toml.
 ## Commands
 ./gradlew assembleDebug
 ./gradlew test
+./gradlew lintDebug
+
+## UI rules
+- GameScreen holds the state (rememberSaveable); GameContent is stateless and only
+  gets the game and callbacks. Previews call GameContent, never a copy of the layout.
+- Every preview uses @ThemePreviews (ui/preview/ThemePreviews.kt).
+- Every string in values/strings.xml also exists in values-iw/strings.xml, same format args.
+- No fixed cell sizes like 96.dp. The board uses weight + aspectRatio(1f) and must fit
+  landscape, 320dp width and font 200%.
 
 ## Never
 - XML layouts, Fragments, AppCompat
 - Material 2 components
 - hard-coded versions, or user-visible strings outside res/values/strings.xml
 - anything not in SPEC.md: libraries, permissions, extra screens, features
-- new languages or resource folders that SPEC.md does not list
 - commit or push without being asked
 
 ## Kotlin rules
