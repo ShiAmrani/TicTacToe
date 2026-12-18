@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">איקס עיגול</string>
+    <string name="turn">תור: %1$s</string>
+    <string name="cell_description">שורה %1$d, עמודה %2$d, %3$s</string>
+    <string name="cell_empty">ריק</string>
+    <string name="wins">%1$s ניצח</string>
+    <string name="draw">תיקו</string>
+    <string name="play_again">שחק שוב</string>
+</resources>
