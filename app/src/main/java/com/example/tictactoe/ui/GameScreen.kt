@@ -109,7 +109,8 @@ fun GameContent(
     }
 }
 
-// The line at the top: whose turn it is, or the result when the game is over.
+// Whose turn it is, or the result when the game is over.
+// Above the board in portrait, next to it in landscape.
 @Composable
 fun StatusText(currentPlayer: Player, result: GameResult) {
     // when has no else: GameResult is sealed, so the compiler checks we covered all 3 cases.
