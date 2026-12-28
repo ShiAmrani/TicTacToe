@@ -27,7 +27,8 @@ Use Claude Code (or any agent) as much as you like, but you must understand ever
 
 ## How to submit
 
-- A private GitHub repo, the lecturer invited, with a git tag `a1` / `a2` / `a3` / `a4` on the submitted commit.
+- A public GitHub repo, with a git tag `a1` / `a2` / `a3` / `a4` on the submitted commit.
+- Submit the repo link on the course Moodle (Colman Moodle). Do not send GitHub invites.
 - `README.md` with how to run it and a link to a 1-3 minute screen recording (not the video file).
 - The course AI declaration form.
 - It builds (`./gradlew assembleDebug`). No secrets in git (`google-services.json`, keys).
